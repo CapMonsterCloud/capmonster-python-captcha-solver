@@ -1,39 +1,49 @@
 import os
 import asyncio
-import time
 
-from capmonstercloudclient.requests import TurnstileRequest
 from capmonstercloudclient import CapMonsterClient, ClientOptions
+from capmonstercloudclient.requests import TurnstileRequest
+# Import ProxyInfo if you plan to use your own proxy
+from capmonstercloudclient.requests.proxy_info import ProxyInfo
+
+API_KEY = os.environ["CAPMONSTER_API_KEY"]
 
 
-async def solve_captcha(client: CapMonsterClient,
-                        request: TurnstileRequest,
-                        num_requests: int) -> dict:
-    return [await client.solve_captcha(request) for _ in range(num_requests)]
+async def solve_turnstile():
+    client = CapMonsterClient(options=ClientOptions(api_key=API_KEY))
 
-async def solve_captcha_async(client: CapMonsterClient,
-                              request: TurnstileRequest,
-                              num_requests: int) -> dict:
-    tasks = [asyncio.create_task(client.solve_captcha(request)) 
-             for _ in range(num_requests)]
-    return await asyncio.gather(*tasks, return_exceptions=True)
+    # Basic example without a proxy
+    # CapMonster Cloud uses its own proxies automatically
+    turnstile_request = TurnstileRequest(
+        websiteURL="https://yourwebsite.com/page-with-turnstile",
+        websiteKey="your-website-key",
+    )
+
+    # Example with your own proxy
+    # Uncomment this block if you want to use your own proxy
+    """
+    proxy = ProxyInfo(
+        proxyType="https",
+        proxyAddress="123.45.67.89",
+        proxyPort=8080,
+        proxyLogin="username",
+        proxyPassword="password",
+    )
+
+    turnstile_request = TurnstileRequest(
+        websiteURL="https://yourwebsite.com/page-with-turnstile",
+        websiteKey="your-website-key",
+        proxy=proxy,
+        userAgent="userAgentPlaceholder",
+    )
+    """
+
+    # Optionally check the balance
+    balance = await client.get_balance()
+    print("Balance:", balance)
+
+    result = await client.solve_captcha(turnstile_request)
+    print("Solution:", result)
 
 
-if __name__ == '__main__':
-    num_requests = 3
-    api_key = os.getenv('API_KEY')
-    client_options = ClientOptions(api_key=api_key)
-    client = CapMonsterClient(client_options)
-    
-    turnstile_request = TurnstileRequest(websiteURL='http://tsmanaged.zlsupport.com/',
-                                                  websiteKey='0x4AAAAAAABUYP0XeMJF0xoy')
-
-    sync_start = time.time()
-    sync_responses = asyncio.run(solve_captcha(client, turnstile_request, num_requests))
-    print(f'average execution time sync {1/((time.time()-sync_start)/num_requests):0.2f} ' \
-          f'resp/sec\nsolution: {sync_responses[0]}')
-    
-    async_start = time.time()
-    sync_responses = asyncio.run(solve_captcha_async(client, turnstile_request, num_requests))
-    print(f'average execution time async {1/((time.time()-async_start)/num_requests):0.2f} ' \
-          f'resp/sec\nsolution: {sync_responses[0]}')
+asyncio.run(solve_turnstile())

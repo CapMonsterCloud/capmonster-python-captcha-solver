@@ -328,5 +328,33 @@ class RequestGenerationTests(unittest.TestCase):
         )
 
 
+    def test_gt_user_agent_keywords(self):
+        # new keyword
+        request = requests.GeetestRequest(
+            websiteUrl="some_url",
+            gt="some_key",
+            challenge="challenge",
+            userAgent="agent",
+        )
+        self.assertEqual(request.getTaskDict()["userAgent"], "agent")
+        self.assertEqual(request.userAgent, "agent")
+        self.assertEqual(request.user_agent, "agent")
+        # legacy keyword still works
+        legacy = requests.GeetestRequest(
+            websiteUrl="some_url",
+            gt="some_key",
+            challenge="challenge",
+            user_agent="legacy-agent",
+        )
+        self.assertEqual(legacy.getTaskDict()["userAgent"], "legacy-agent")
+        self.assertEqual(legacy.userAgent, "legacy-agent")
+        # not set: key is absent
+        plain = requests.GeetestRequest(
+            websiteUrl="some_url", gt="some_key", challenge="challenge"
+        )
+        self.assertNotIn("userAgent", plain.getTaskDict())
+        self.assertIsNone(plain.user_agent)
+
+
 if __name__ == "__main__":
     unittest.main()

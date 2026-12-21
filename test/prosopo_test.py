@@ -31,5 +31,21 @@ class ProsopoTaskRequestTest(unittest.TestCase):
         ProsopoTaskRequest(**base_kwargs)
 
 
+    def test_prosopo_user_agent(self):
+        request = ProsopoTaskRequest(
+            websiteUrl=self.websiteUrlExample,
+            websiteKey=self.websiteKeyExample,
+            userAgent="agent",
+        )
+        self.assertEqual(request.getTaskDict()["userAgent"], "agent")
+
+    def test_prosopo_user_agent_absent_by_default(self):
+        request = ProsopoTaskRequest(
+            websiteUrl=self.websiteUrlExample,
+            websiteKey=self.websiteKeyExample,
+        )
+        self.assertNotIn("userAgent", request.getTaskDict())
+
+
 if __name__ == "__main__":
     unittest.main()

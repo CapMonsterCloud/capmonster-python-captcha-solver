@@ -1,0 +1,31 @@
+name: Examples check
+
+on:
+  pull_request:
+    paths:
+      - 'examples/**'
+      - '.github/scripts/check_examples.py'
+      - '.github/workflows/examples.yml'
+  push:
+    branches:
+      - main
+    paths:
+      - 'examples/**'
+      - '.github/scripts/check_examples.py'
+      - '.github/workflows/examples.yml'
+
+jobs:
+  check:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - name: Set up Python
+        uses: actions/setup-python@v5
+        with:
+          python-version: '3.12'
+      - name: Install the package
+        run: |
+          python -m pip install --upgrade pip
+          pip install -e .
+      - name: Check manifest, compile examples and verify SDK imports
+        run: python .github/scripts/check_examples.py

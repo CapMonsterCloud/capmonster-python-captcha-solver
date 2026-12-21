@@ -5,6 +5,11 @@ on:
   push:
     branches:
       - main
+    paths-ignore:
+      - 'examples/**'
+      - '.github/workflows/examples.yml'
+      - '.github/workflows/docs-rebuild.yml'
+      - '.github/scripts/**'
 
 jobs:
   deploy:

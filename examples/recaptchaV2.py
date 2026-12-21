@@ -1,37 +1,48 @@
 import os
-import time
 import asyncio
 
 from capmonstercloudclient import CapMonsterClient, ClientOptions
 from capmonstercloudclient.requests import RecaptchaV2Request
+# Import ProxyInfo if you plan to use your own proxy
+from capmonstercloudclient.requests.proxy_info import ProxyInfo
 
-async def solve_captcha_sync(num_requests):
-    return [await cap_monster_client.solve_captcha(recaptcha2request) for _ in range(num_requests)]
+API_KEY = os.environ["CAPMONSTER_API_KEY"]
 
-async def solve_captcha_async(num_requests):
-    tasks = [asyncio.create_task(cap_monster_client.solve_captcha(recaptcha2request)) 
-             for _ in range(num_requests)]
-    return await asyncio.gather(*tasks, return_exceptions=True)
-    
 
-if __name__ == '__main__':
-    key = os.getenv('API_KEY')
-    client_options = ClientOptions(api_key=key)
-    cap_monster_client = CapMonsterClient(options=client_options)
+async def solve_recaptcha_v2():
+    client = CapMonsterClient(options=ClientOptions(api_key=API_KEY))
 
-    recaptcha2request = RecaptchaV2Request(websiteUrl="https://lessons.zennolab.com/captchas/recaptcha/v2_simple.php?level=high",
-                                                    websiteKey="6Lcg7CMUAAAAANphynKgn9YAgA4tQ2KI_iqRyTwd")
-    
-    nums = 3
+    # Basic example without a proxy
+    # CapMonster Cloud uses its own proxies automatically
+    recaptcha2_request = RecaptchaV2Request(
+        websiteUrl="https://yourwebsite.com/page-with-recaptcha",
+        websiteKey="your-website-key",
+    )
 
-    # Sync test
-    sync_start = time.time()
-    sync_responses = asyncio.run(solve_captcha_sync(nums))
-    print(f'average execution time sync {1/((time.time()-sync_start)/nums):0.2f} ' \
-          f'resp/sec\nsolution: {sync_responses[0]}')
+    # Example with your own proxy
+    # Uncomment this block if you want to use your own proxy
+    """
+    proxy = ProxyInfo(
+        proxyType="http",
+        proxyAddress="123.45.67.89",
+        proxyPort=8080,
+        proxyLogin="username",
+        proxyPassword="password",
+    )
 
-    # Async test
-    async_start = time.time()
-    async_responses = asyncio.run(solve_captcha_async(nums))
-    print(f'average execution time async {1/((time.time()-async_start)/nums):0.2f} ' \
-          f'resp/sec\nsolution: {async_responses[0]}')
+    recaptcha2_request = RecaptchaV2Request(
+        websiteUrl="https://yourwebsite.com/page-with-recaptcha",
+        websiteKey="your-website-key",
+        proxy=proxy,
+    )
+    """
+
+    # Optionally check the balance
+    balance = await client.get_balance()
+    print("Balance:", balance)
+
+    result = await client.solve_captcha(recaptcha2_request)
+    print("Solution:", result)
+
+
+asyncio.run(solve_recaptcha_v2())
