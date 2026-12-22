@@ -14,7 +14,8 @@ async def solve_image_to_text():
     client = CapMonsterClient(options=ClientOptions(api_key=API_KEY))
 
     # Proxies are not used for ImageToTextRequest
-    base64_body = "your_image_base64"
+    # Replace with your base64-encoded image
+    base64_body = "eW91cl9pbWFnZQ=="
 
     image_to_text_request = ImageToTextRequest(
         image_bytes=base64.b64decode(base64_body),
