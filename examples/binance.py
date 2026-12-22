@@ -1,37 +1,50 @@
 import os
-import time
 import asyncio
 
+from capmonstercloudclient import CapMonsterClient, ClientOptions
 from capmonstercloudclient.requests import BinanceTaskRequest
-from capmonstercloudclient import ClientOptions, CapMonsterClient
+# Import ProxyInfo if you plan to use your own proxy
+from capmonstercloudclient.requests.proxy_info import ProxyInfo
 
-async def solve_captcha_sync(num_requests):
-    return [await cap_monster_client.solve_captcha(binance_request) for _ in range(num_requests)]
+API_KEY = os.environ["CAPMONSTER_API_KEY"]
 
-async def solve_captcha_async(num_requests):
-    tasks = [asyncio.create_task(cap_monster_client.solve_captcha(binance_request)) 
-             for _ in range(num_requests)]
-    return await asyncio.gather(*tasks, return_exceptions=True)
 
-if __name__ == '__main__':
-    key = os.getenv('API_KEY')
-    client_options = ClientOptions(api_key=key)
-    cap_monster_client = CapMonsterClient(options=client_options)
+async def solve_binance_captcha():
+    client = CapMonsterClient(options=ClientOptions(api_key=API_KEY))
+
+    # Basic example without a proxy
+    # CapMonster Cloud uses its own proxies automatically
     binance_request = BinanceTaskRequest(
-        websiteUrl='https://accounts.binance.com/ru/login?loginChannel=&return_to=',
-        websiteKey='login',
-        validateId="2b8137c0b9b44189800368819354e114"
+        websiteUrl="https://yourwebsite.com/page-with-binance-captcha",
+        websiteKey="your-website-key",
+        validateId="your-validate-id",
     )
-    nums = 3
 
-    # Sync test
-    sync_start = time.time()
-    sync_responses = asyncio.run(solve_captcha_sync(nums))
-    print(f'average execution time sync {1/((time.time()-sync_start)/nums):0.2f} ' \
-          f'resp/sec\nsolution: {sync_responses[0]}')
+    # Example with your own proxy
+    # Uncomment this block if you want to use your own proxy
+    """
+    proxy = ProxyInfo(
+        proxyType="http",
+        proxyAddress="123.45.67.89",
+        proxyPort=8080,
+        proxyLogin="username",
+        proxyPassword="password",
+    )
 
-    # Async test
-    async_start = time.time()
-    async_responses = asyncio.run(solve_captcha_async(nums))
-    print(f'average execution time async {1/((time.time()-async_start)/nums):0.2f} ' \
-          f'resp/sec\nsolution: {async_responses[0]}')
+    binance_request = BinanceTaskRequest(
+        websiteUrl="https://yourwebsite.com/page-with-binance-captcha",
+        websiteKey="your-website-key",
+        validateId="your-validate-id",
+        proxy=proxy,
+    )
+    """
+
+    # Optionally check the balance
+    balance = await client.get_balance()
+    print("Balance:", balance)
+
+    result = await client.solve_captcha(binance_request)
+    print("Solution:", result)
+
+
+asyncio.run(solve_binance_captcha())

@@ -1,41 +1,39 @@
 import os
-import time
 import asyncio
+import base64
 
-from capmonstercloudclient import ClientOptions, CapMonsterClient
+from capmonstercloudclient import CapMonsterClient, ClientOptions
 from capmonstercloudclient.requests import ImageToTextRequest
+# Import TextModules if you need a specific module
+from capmonstercloudclient.requests.enums import TextModules
 
-async def solve_captcha_sync(num_requests):
-    return [await cap_monster_client.solve_captcha(image_request) for _ in range(num_requests)]
+API_KEY = os.environ["CAPMONSTER_API_KEY"]
 
-async def solve_captcha_async(num_requests):
-    tasks = [asyncio.create_task(cap_monster_client.solve_captcha(image_request)) 
-             for _ in range(num_requests)]
-    return await asyncio.gather(*tasks, return_exceptions=True)
 
-if __name__ == '__main__':
-    key = os.getenv('API_KEY')
-    client_options = ClientOptions(api_key=key)
-    cap_monster_client = CapMonsterClient(options=client_options)
+async def solve_image_to_text():
+    client = CapMonsterClient(options=ClientOptions(api_key=API_KEY))
 
-    image_path = './images/sample.jpg'
-    with open(image_path, 'rb') as f:
-        image_bytes = f.read()
+    # Proxies are not used for ImageToTextRequest
+    # Replace with your base64-encoded image
+    base64_body = "eW91cl9pbWFnZQ=="
 
-    image_request = ImageToTextRequest(image_bytes=image_bytes, threshold=50, 
-                                       module_name='amazon', case=True, numeric=1, math=False)
+    image_to_text_request = ImageToTextRequest(
+        image_bytes=base64.b64decode(base64_body),
 
-    nums = 3
+        # Optionally specify additional parameters
+        module_name=TextModules.yandex_captcha.value,
+        threshold=80,
+        case=True,
+        numeric=0,
+        math=False,
+    )
 
-    # Sync test
-    sync_start = time.time()
-    sync_responses = asyncio.run(solve_captcha_sync(nums))
-    print(f'average execution time sync {1/((time.time()-sync_start)/nums):0.2f} ' \
-          f'resp/sec\nsolution: {sync_responses[0]}')
+    # Optionally check the balance
+    balance = await client.get_balance()
+    print("Balance:", balance)
 
-    # Async test
-    async_start = time.time()
-    async_responses = asyncio.run(solve_captcha_async(nums))
-    print(f'average execution time async {1/((time.time()-async_start)/nums):0.2f} ' \
-          f'resp/sec\nsolution: {async_responses[0]}')
-    
+    result = await client.solve_captcha(image_to_text_request)
+    print("Solution:", result)
+
+
+asyncio.run(solve_image_to_text())

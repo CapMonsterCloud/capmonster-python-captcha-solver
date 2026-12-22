@@ -16,10 +16,12 @@ class RecognitionComplexImageTaskRequest(ComplexImageTaskRequestBase):
         metadata: Must contain a "Task" key naming the CapMonster recognition
             module to run (e.g. "shein", "bls_3x3", "bills_audio"), and may
             optionally contain a "TaskArgument" key carrying the target/instruction
-            for that module (e.g. a number to match or an icon name).
+            for that module (e.g. a number to match or an icon name), and a
+            "PayloadType" key naming the kind of data sent in imagesBase64
+            (e.g. "Audio" for "bills_audio").
     """
     captchaClass: str = Field(default='recognition', description='Class(subtype) of ComplexImageTask, fixed to "recognition".')
-    metadata: Dict[str, str] = Field(..., description='Must contain a "Task" key naming the CapMonster recognition module to run (e.g. "shein", "bls_3x3"), and may optionally contain a "TaskArgument" key carrying the target/instruction for that module.')
+    metadata: Dict[str, str] = Field(..., description='Must contain a "Task" key naming the CapMonster recognition module to run (e.g. "shein", "bls_3x3"), and may optionally contain a "TaskArgument" key carrying the target/instruction for that module and a "PayloadType" key naming the kind of data sent in imagesBase64 (e.g. "Audio" for "bills_audio").')
 
     @field_validator('metadata')
     @classmethod
@@ -29,8 +31,10 @@ class RecognitionComplexImageTaskRequest(ComplexImageTaskRequestBase):
         else:
             if not isinstance(value.get('Task'), str):
                 raise TypeError(f'Task must be str.')
-        if not set(value.keys()).issubset(set(["Task", "TaskArgument"])):
-            raise TypeError(f'Allowed keys for metadata are "Task" and "TaskArgument"')
+        if value.get('PayloadType') is not None and not isinstance(value.get('PayloadType'), str):
+            raise TypeError(f'PayloadType must be str.')
+        if not set(value.keys()).issubset(set(["Task", "TaskArgument", "PayloadType"])):
+            raise TypeError(f'Allowed keys for metadata are "Task", "TaskArgument" and "PayloadType"')
         return value
     
     @field_validator('imagesBase64')

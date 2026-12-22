@@ -1,4 +1,4 @@
-from pydantic import Field, field_validator
+from pydantic import AliasChoices, Field, field_validator
 from typing import Dict, Union, Optional
 
 from .baseRequestWithProxy import BaseRequestWithProxy
@@ -22,8 +22,10 @@ class GeetestRequest(BaseRequestWithProxy):
             target website's GeeTest widget, if it deviates from the default.
         geetestGetLib: Path to the captcha script used to display it on the
             page, sent as a JSON string. Optional; may be required for some sites.
-        user_agent: Browser User-Agent to emulate. Pass only a current
-            Windows OS UA.
+        userAgent: Browser User-Agent to emulate. Pass only a current
+            Windows OS UA. The legacy keyword ``user_agent`` is still
+            accepted, and the value stays readable as the ``user_agent``
+            property.
     """
     type: str = Field(default='GeeTestTask', description='The constant string value identifying the task type as "GeeTestTask".')
     websiteUrl: str = Field(..., description='The URL of the webpage containing the GeeTest challenge.')
@@ -33,7 +35,12 @@ class GeetestRequest(BaseRequestWithProxy):
     initParameters: Optional[Dict] = Field(default=None, description="Additional initialization parameters used by GeeTest version 4 challenges, if the website requires them.")
     geetestApiServerSubdomain: Optional[str] = Field(default=None, description="The custom API server subdomain used by the target website's GeeTest widget, if it deviates from the default.")
     geetestGetLib: Optional[str] = Field(default=None, description='Path to the captcha script used to display it on the page, sent as a JSON string. Optional; may be required for some sites.')
-    user_agent: Optional[str] = Field(default=None, description='Browser User-Agent to emulate. Pass only a current Windows OS UA.')
+    userAgent: Optional[str] = Field(default=None, validation_alias=AliasChoices('userAgent', 'user_agent'), description='Browser User-Agent to emulate. Pass only a current Windows OS UA.')
+
+    @property
+    def user_agent(self) -> Optional[str]:
+        """Read-only alias of ``userAgent`` kept for backward compatibility."""
+        return self.userAgent
 
     @field_validator('version')
     @classmethod
@@ -62,8 +69,8 @@ class GeetestRequest(BaseRequestWithProxy):
             task['geetestApiServerSubdomain'] = self.geetestApiServerSubdomain
         if self.geetestGetLib is not None:
             task['geetestGetLib'] = self.geetestGetLib
-        if self.user_agent is not None:
-            task['userAgent'] = self.user_agent
+        if self.userAgent is not None:
+            task['userAgent'] = self.userAgent
         
         if self.proxy:
             task['proxyType'] = self.proxy.proxyType

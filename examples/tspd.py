@@ -1,53 +1,46 @@
 import os
-import time
 import asyncio
 
-from capmonstercloudclient.requests import TspdCustomTaskRequest, ProxyInfo
-from capmonstercloudclient import ClientOptions, CapMonsterClient
+from capmonstercloudclient import CapMonsterClient, ClientOptions
+from capmonstercloudclient.requests import TspdCustomTaskRequest
+from capmonstercloudclient.requests.proxy_info import ProxyInfo
+
+API_KEY = os.environ["CAPMONSTER_API_KEY"]
 
 
-async def solve_captcha_sync(num_requests):
-    return [await cap_monster_client.solve_captcha(tspd_request) for _ in range(num_requests)]
+async def solve_tspd():
+    client = CapMonsterClient(options=ClientOptions(api_key=API_KEY))
 
-
-async def solve_captcha_async(num_requests):
-    tasks = [asyncio.create_task(cap_monster_client.solve_captcha(tspd_request))
-             for _ in range(num_requests)]
-    return await asyncio.gather(*tasks, return_exceptions=True)
-
-
-if __name__ == '__main__':
-    key = os.getenv('API_KEY')
-    client_options = ClientOptions(api_key=key)
-    cap_monster_client = CapMonsterClient(options=client_options)
-
+    # TSPD can only be solved with your own proxy
     proxy = ProxyInfo(
         proxyType="http",
-        proxyAddress="8.8.8.8",
+        proxyAddress="123.45.67.89",
         proxyPort=8080,
-        proxyLogin="proxyLoginHere",
-        proxyPassword="proxyPasswordHere"
+        proxyLogin="username",
+        proxyPassword="password",
     )
-    metadata = {
-        "tspdCookie": "TS386a400d029=08267010245; TS386a400d078=08267dbb3b0c",
-        "htmlPageBase64": "PCFET0NUWVBFIGh0bWw+PC9odG1sPg=="
-    }
+
     tspd_request = TspdCustomTaskRequest(
-        websiteUrl='https://example.com',
-        userAgent='Mozilla/5.0 (Windows NT 10.0; Win64; x64) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/126.0.0.0 Safari/537.36',
-        metadata=metadata,
+        websiteUrl="https://yourwebsite.com/page-with-tspd",
+        userAgent="userAgentPlaceholder",
+        metadata={
+            "tspdCookie": (
+                "TS386a400d029=08...010245; "
+                "TS386a400d029=08...01a06e; "
+                "TS386a400d078=08...dbb3b0c; "
+                "TSd2153684027=08...1944"
+            ),
+            "htmlPageBase64": "your_html_page_base64",
+        },
         proxy=proxy,
     )
 
-    nums = 3
-    # Sync test
-    sync_start = time.time()
-    sync_responses = asyncio.run(solve_captcha_sync(nums))
-    print(f'average execution time sync {1/((time.time()-sync_start)/nums):0.2f} ' \
-          f'resp/sec\nsolution: {sync_responses[0]}')
+    # Optionally check the balance
+    balance = await client.get_balance()
+    print("Balance:", balance)
 
-    # Async test
-    async_start = time.time()
-    async_responses = asyncio.run(solve_captcha_async(nums))
-    print(f'average execution time async {1/((time.time()-async_start)/nums):0.2f} ' \
-          f'resp/sec\nsolution: {async_responses[0]}')
+    result = await client.solve_captcha(tspd_request)
+    print("Solution:", result)
+
+
+asyncio.run(solve_tspd())
