@@ -11,7 +11,7 @@ API_KEY = os.environ["CAPMONSTER_API_KEY"]
 async def solve_turnstile_cf_clearance():
     client = CapMonsterClient(options=ClientOptions(api_key=API_KEY))
 
-    # Cloudflare cf_clearance can only be solved with your own proxy
+    # Cloudflare cf_clearance can only be solved with your own proxies
     proxy = ProxyInfo(
         proxyType="http",
         proxyAddress="123.45.67.89",
