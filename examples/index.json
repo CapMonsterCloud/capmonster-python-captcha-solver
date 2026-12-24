@@ -9,6 +9,7 @@
   "compleximage/audio/bills_audio": "examples/recognition_bills_audio.py",
   "compleximage/coordinate/shein": "examples/recognition_shein.py",
   "compleximage/grid/bls": "examples/recognition_bls.py",
+  "compleximage/grid/poizon_3x2": "examples/recognition_poizon_3x2.py",
   "compleximage/rotation/baidu": "examples/recognition_baidu.py",
   "compleximage/rotation/betpunch_3x3_rotate": "examples/recognition_betpunch_3x3_rotate.py",
   "compleximage/rotation/oocl_rotate_double_new": "examples/recognitionCIT.py",
