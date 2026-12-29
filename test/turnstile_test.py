@@ -83,6 +83,24 @@ class TurnstileResponseTest(unittest.TestCase):
             self.assertTrue(f in list(task_dictionary.keys()), 
                             msg=f'Required captcha input key "{f}" does not include to request.')
             
+    def test_chlOptScript(self):
+        kwargs = {'websiteKey': '0x4AAAAAAADnPIDROrmt1Wwj',
+                  'websiteURL': 'https://nowsecure.nl',
+                  'cloudflareTaskType': 'token',
+                  'pageAction': 'pageAction',
+                  'pageData': 'pageData',
+                  'data': 'data',
+                  'userAgent': 'userAgent'}
+        self.assertNotIn('chlOptScript', TurnstileRequest(**kwargs).getTaskDict())
+        request = TurnstileRequest(chlOptScript='base64-of-script-tag', **kwargs)
+        self.assertEqual(request.getTaskDict()['chlOptScript'], 'base64-of-script-tag')
+
+    def test_chlOptScript_wrong_type(self):
+        self.assertRaises(ValidationError, TurnstileRequest,
+                          websiteKey='0x4AAAAAAADnPIDROrmt1Wwj',
+                          websiteURL='https://nowsecure.nl',
+                          chlOptScript=123)
+
     def test_failed_token_cases(self):
         
         base_kwargs = {'websiteKey': '0x4AAAAAAADnPIDROrmt1Wwj',

@@ -22,6 +22,8 @@ async def solve_turnstile_challenge():
         cloudflareTaskType="token",
         pageData="your-page-data",
         userAgent="userAgentPlaceholder",
+        # Optional, only for cloudflareTaskType="token": base64 of the <script> tag that sets window._cf_chl_opt
+        chlOptScript="base64-of-script-tag",
     )
 
     # Example with your own proxy
@@ -43,6 +45,8 @@ async def solve_turnstile_challenge():
         cloudflareTaskType="token",
         pageData="your-page-data",
         userAgent="userAgentPlaceholder",
+        # Optional, only for cloudflareTaskType="token": base64 of the <script> tag that sets window._cf_chl_opt
+        chlOptScript="base64-of-script-tag",
         proxy=proxy,
     )
     """
