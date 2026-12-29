@@ -26,6 +26,9 @@ class TurnstileRequest(BaseRequestWithProxy):
             "wait_room" to pass a Cloudflare waiting room.
         htmlPageBase64: The base64-encoded HTML source of the target page.
             Required when cloudflareTaskType is "cf_clearance" or "wait_room".
+        chlOptScript: A base64 string containing the <script> tag with its content
+            from the Cloudflare Challenge page, the script that sets the
+            window._cf_chl_opt object. Used only when cloudflareTaskType is "token".
         apiJsUrl: The URL of the Turnstile API script (api.js) used on the page,
             if it differs from the default Cloudflare endpoint.
     """
@@ -39,6 +42,7 @@ class TurnstileRequest(BaseRequestWithProxy):
     userAgent: Optional[str] = Field(default=None, description='The User-Agent string of the browser to emulate. Required whenever cloudflareTaskType is specified.')
     cloudflareTaskType: Optional[str] = Field(default=None, description='The mode of the Cloudflare task: "cf_clearance" to obtain the cf_clearance cookie, "token" to obtain a Turnstile token, or "wait_room" to pass a Cloudflare waiting room.')
     htmlPageBase64: Optional[str] = Field(default=None, description='The base64-encoded HTML source of the target page. Required when cloudflareTaskType is "cf_clearance" or "wait_room".')
+    chlOptScript: Optional[str] = Field(default=None, description='A base64 string containing the <script> tag with its content from the Cloudflare Challenge page, the script that sets the window._cf_chl_opt object. Used only when cloudflareTaskType is "token".')
     apiJsUrl: Optional[str] = Field(default=None, description='The URL of the Turnstile API script (api.js) used on the page, if it differs from the default Cloudflare endpoint.')
 
     @field_validator('cloudflareTaskType')
@@ -94,6 +98,8 @@ class TurnstileRequest(BaseRequestWithProxy):
             task['cloudflareTaskType'] = self.cloudflareTaskType
         if self.htmlPageBase64 is not None:
             task['htmlPageBase64'] = self.htmlPageBase64
+        if self.chlOptScript is not None:
+            task['chlOptScript'] = self.chlOptScript
         if self.apiJsUrl is not None:
             task['apiJsUrl'] = self.apiJsUrl
         if self.proxy:
